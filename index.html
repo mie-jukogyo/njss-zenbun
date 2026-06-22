@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NJSS 新機能のご紹介 ｜ 資料内全文検索</title>
+<style>
+  :root{
+    --navy:#13315c;
+    --blue:#2769b3;
+    --orange:#ea6a1e;
+    --darkframe:#0a1f3d;
+    --lightblue:#e8f1fb;
+    --lightorange:#fff3e8;
+    --bg:#f5f7fa;
+    --line:#d7dee8;
+    --txt:#1f2733;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+    color:var(--txt);margin:0;background:var(--bg);line-height:1.7;font-size:16px;
+  }
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:34px 28px 28px;}
+  header .tag{
+    display:inline-block;
+    background:#ffdf3a;
+    color:#1a1a1a;
+    border:3px solid #fff;
+    padding:8px 22px;
+    border-radius:8px;
+    font-size:22px;
+    font-weight:900;
+    letter-spacing:.08em;
+    margin-bottom:18px;
+    box-shadow:0 4px 12px rgba(0,0,0,.25);
+    text-shadow:none;
+  }
+  header h1{margin:0 0 6px;font-size:28px;line-height:1.4;}
+  header p{margin:0;opacity:.95;font-size:15px;}
+  header .sub{margin-top:6px;font-size:13.5px;opacity:.85;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px 50px;}
+  section{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:22px 26px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  h2{
+    color:var(--navy);font-size:21px;border-left:6px solid var(--orange);
+    padding-left:12px;margin:0 0 14px;
+  }
+  ul{margin:6px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  .pill{display:inline-block;background:var(--orange);color:#fff;font-size:12px;padding:2px 9px;border-radius:4px;margin-right:6px;}
+  .pill-new{background:#0b8457;}
+  .tip{background:var(--lightorange);border-left:4px solid var(--orange);padding:12px 16px;border-radius:4px;font-size:14.5px;margin:12px 0;}
+  .note{background:var(--lightblue);border-left:4px solid var(--blue);padding:12px 16px;border-radius:4px;font-size:14.5px;margin:12px 0;}
+
+  /* スクショ */
+  .screenshot{margin:14px 0;text-align:center;}
+  .screenshot img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;}
+  .screenshot figcaption{font-size:13px;color:#666;margin-top:6px;}
+  .screenshot .ph{
+    background:repeating-linear-gradient(45deg,#e8edf3 0,#e8edf3 10px,#dfe5ed 10px,#dfe5ed 20px);
+    height:220px;display:flex;align-items:center;justify-content:center;color:#777;font-size:14px;border-radius:4px;
+  }
+
+  /* ステップ */
+  .steps{counter-reset:step;padding:0;list-style:none;margin:0;}
+  .steps>li{
+    counter-increment:step;position:relative;
+    padding:14px 16px 14px 56px;margin:10px 0;
+    background:#fbfcfe;border:1px solid var(--line);border-radius:8px;
+  }
+  .steps>li::before{
+    content:counter(step);position:absolute;left:12px;top:12px;
+    width:32px;height:32px;border-radius:50%;background:var(--orange);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;
+  }
+  .steps>li b{color:var(--navy);}
+
+  /* OR検索 例（軽め） */
+  .example-box{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 14px;
+    margin:12px 0 10px;
+    font-size:15px;
+  }
+  .example-box .label{
+    display:inline-block;background:#555;color:#fff;
+    padding:2px 9px;border-radius:4px;font-size:12.5px;font-weight:bold;margin-right:8px;
+  }
+  .example-box .kw{
+    font-weight:bold;color:#1a1a1a;font-size:17px;letter-spacing:.05em;
+  }
+
+  /* メインステップ（資料内全文検索） */
+  .steps>li.main-step{
+    border:4px solid #d32f2f;
+    background:#fff8f7;
+    box-shadow:0 0 0 2px #fff inset, 0 4px 14px rgba(211,47,47,.18);
+  }
+  .steps>li.main-step::before{
+    background:#d32f2f;
+  }
+  .steps>li.main-step .main-badge{
+    display:inline-block;
+    background:#d32f2f;color:#fff;
+    font-size:12px;font-weight:bold;
+    padding:2px 10px;border-radius:4px;
+    margin-left:8px;vertical-align:middle;
+  }
+
+  /* Before/After */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  .compare>div{padding:16px;border-radius:8px;}
+  .compare .before{background:#f3f4f6;border:1px solid #d1d5db;}
+  .compare .after{background:var(--lightorange);border:2px solid var(--orange);}
+  .compare h4{margin:0 0 6px;font-size:15px;}
+  .compare .before h4{color:#555;}
+  .compare .after h4{color:var(--orange);}
+
+  /* カード */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px;}
+  .card{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fbfcfe;}
+  .card h4{margin:0 0 4px;color:var(--navy);font-size:15px;}
+  .card p{margin:0;font-size:13.5px;color:#444;}
+
+  footer{text-align:center;font-size:13px;color:#888;padding:18px;}
+
+  @media(max-width:600px){
+    header h1{font-size:22px;}
+    section{padding:18px 14px;}
+    .compare{grid-template-columns:1fr;}
+    .example-box .kw{font-size:16px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="tag">NJSS 新機能のご紹介</span>
+    <h1>添付資料の中身まで検索できるようになりました</h1>
+    <p>NJSS「資料内全文検索」機能 ／ 2025年末リリース</p>
+    <p class="sub">事業推進室 母袋 ／ 営業部のみなさまへ</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>はじめに</h2>
+    <p>
+      入札情報サービス <b>NJSS</b> に、昨年末 <span class="pill pill-new">NEW</span>
+      <b>「資料内全文検索」</b> が追加されました。
+      従来のキーワード検索では、案件名・概要にキーワードが入っていない案件は拾えませんでしたが、
+      新機能では <b>添付の図面・PDF・仕様書の本文中</b> までキーワード検索の対象になります。
+    </p>
+    <div class="tip">
+      当社の得意分野（<b>水門・樋門・陸閘・特殊鋼・めっき・タンク</b> 等）が
+      <u>仕様書の中だけに書かれている案件</u>も、これからは検索でヒットします。
+    </div>
+  </section>
+
+  <section>
+    <h2>① 何が変わったのか</h2>
+    <div class="compare">
+      <div class="before">
+        <h4>Before（従来の検索）</h4>
+        <ul>
+          <li>案件名・発注機関名・概要のみが対象</li>
+          <li>仕様書の中の文言は<b>対象外</b></li>
+          <li>関係案件を取りこぼしていた可能性あり</li>
+        </ul>
+      </div>
+      <div class="after">
+        <h4>After（資料内全文検索）</h4>
+        <ul>
+          <li>添付PDF・図面・仕様書本文も対象</li>
+          <li>本文中の <b>素材名・工法・部材名</b> もヒット</li>
+          <li>埋もれていた案件にアプローチ可能</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>② 使い方</h2>
+    <ol class="steps">
+      <li>
+        <b>NJSS にログイン</b>
+        <figure class="screenshot">
+          <img src="img/njss_01_top.png" alt="NJSSログイン後のマイページ">
+          <figcaption>図1：ログイン後のマイページ画面。</figcaption>
+        </figure>
+      </li>
+      <li>
+        <b>「入札案件を探す」「落札案件を探す」などから検索を実行</b><br>
+        画面上部メニューから検索を開始します。
+      </li>
+      <li class="main-step">
+        <b>検索結果画面の右サイド「資料内全文検索」を使う</b><span class="main-badge">ココが新機能</span><br>
+        結果画面の右に表示される絞り込みパネルの中に「資料内全文検索」セクションがあります。
+
+        <div class="example-box">
+          <span class="label">OR検索の例</span>
+          <span class="kw">水門　樋門　陸閘</span><br>
+          <span style="font-size:13.5px;color:#444;">複数キーワードは<b>スペース区切り</b>で「いずれかを含む」検索になります。</span>
+        </div>
+
+        <figure class="screenshot">
+          <img src="img/njss_02_zenbun_panel.png" alt="資料内全文検索パネル">
+          <figcaption>図2：右サイドの絞り込みパネル内にある「資料内全文検索」セクション。</figcaption>
+        </figure>
+      </li>
+      <li>
+        <b>結果を確認 → 案件詳細で添付資料の中身までチェック</b>
+        <figure class="screenshot">
+          <img src="img/njss_03_result_list.png" alt="検索結果一覧">
+          <figcaption>図3：本文中にキーワードを含む案件が一覧表示されます。</figcaption>
+        </figure>
+        <div class="note">
+          ※ 案件名検索（上段）と資料内全文検索（下段）は <b>両方の条件を満たす案件</b> が結果に表示されます（AND）。
+          まずは案件名検索を空欄のまま、資料内全文検索だけで広めに試すのがおすすめです。
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>③ 営業活動でこう使えます</h2>
+    <div class="cards">
+      <div class="card">
+        <h4>新規案件の取りこぼし防止</h4>
+        <p>案件名は「○○改修」でも、仕様書の中に当社の得意工法が指定されているケースを発掘。</p>
+      </div>
+      <div class="card">
+        <h4>競合分析・落札動向把握</h4>
+        <p>過去落札案件で類似仕様を一網打尽に検索。価格帯・落札業者の傾向を把握。</p>
+      </div>
+      <div class="card">
+        <h4>新規分野への参入準備</h4>
+        <p>展開したい分野のキーワードで市場規模を確認できます。</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  三重重工業株式会社 事業推進室 ／ 2026年6月発信
+</footer>
+
+</body>
+</html>
